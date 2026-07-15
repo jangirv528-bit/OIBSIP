@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Degree - Temperature Converter</title>
+<style>
+  :root{
+    --ink:#1B2A4A;
+    --paper:#F7F4EE;
+    --slate:#3D4A5C;
+    --ice:#7FB8D4;
+    --ember:#E8873A;
+    --danger:#C0392B;
+    --line: rgba(27,42,74,0.14);
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: 'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 32px 16px;
+  }
+
+  .app{
+    width:100%;
+    max-width:640px;
+  }
+
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--slate);
+    margin:0 0 6px 2px;
+  }
+
+  h1{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight:400;
+    font-size:clamp(32px, 6vw, 48px);
+    margin:0 0 28px 0;
+    letter-spacing:-0.01em;
+  }
+  h1 em{ font-style:italic; color:var(--ember); }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:32px;
+    display:grid;
+    grid-template-columns: 84px 1fr;
+    gap:28px;
+  }
+
+  .thermo-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .thermo{
+    position:relative;
+    width:20px;
+    height:220px;
+    border-radius:12px;
+    background: repeating-linear-gradient(
+      to bottom,
+      var(--line) 0px, var(--line) 1px,
+      transparent 1px, transparent 20px
+    ), #eee6d9;
+    border:1px solid var(--line);
+    overflow:hidden;
+  }
+  .thermo-fill{
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:10%;
+    background: linear-gradient(to top, var(--danger), var(--ember) 55%, var(--ice));
+    transition: height 480ms cubic-bezier(.2,.9,.25,1), background 480ms ease;
+  }
+  .thermo-bulb{
+    width:34px; height:34px;
+    border-radius:50%;
+    background: var(--ice);
+    border:1px solid var(--line);
+    margin-top:-4px;
+    transition: background 480ms ease;
+  }
+  .thermo-label{
+    margin-top:10px;
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--slate);
+    text-align:center;
+  }
+
+  .panel{ display:flex; flex-direction:column; gap:16px; }
+
+  label{
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--slate);
+    display:block;
+    margin-bottom:6px;
+  }
+
+  .row{ display:flex; gap:12px; }
+  .field{ flex:1; }
+
+  input[type="text"], select{
+    width:100%;
+    font-family:inherit;
+    font-size:18px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:2px;
+    background:var(--paper);
+    color:var(--ink);
+  }
+  input[type="text"]:focus, select:focus{
+    outline:2px solid var(--ember);
+    outline-offset:1px;
+  }
+
+  button{
+    font-family:inherit;
+    font-size:14px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    border-radius:2px;
+    padding:13px 18px;
+    cursor:pointer;
+    transition: background 160ms ease;
+  }
+  button:hover{ background:var(--ember); }
+  button:focus-visible{ outline:2px solid var(--ember); outline-offset:2px; }
+
+  .error{
+    font-size:13px;
+    color:var(--danger);
+    min-height:16px;
+    margin:0;
+  }
+
+  .results{
+    margin-top:6px;
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:10px;
+  }
+  .result{
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:12px 10px;
+    text-align:center;
+    background:var(--paper);
+  }
+  .result.active{
+    border-color:var(--ember);
+    background:#fff6ec;
+  }
+  .result .unit{
+    font-size:10px;
+    letter-spacing:0.12em;
+    color:var(--slate);
+    text-transform:uppercase;
+  }
+  .result .value{
+    font-size:20px;
+    margin-top:4px;
+  }
+
+  @media (max-width:520px){
+    .card{ grid-template-columns: 1fr; }
+    .thermo-wrap{ flex-direction:row; align-items:flex-end; gap:14px; }
+    .thermo{ height:60px; width:200px;
+      background: repeating-linear-gradient(to right, var(--line) 0px, var(--line) 1px, transparent 1px, transparent 20px), #eee6d9;
+    }
+    .thermo-fill{ height:100%!important; width:10%; bottom:0; top:0; left:0;
+      background: linear-gradient(to right, var(--danger), var(--ember) 55%, var(--ice));
+    }
+    .thermo-bulb{ margin-top:0; margin-left:-4px; }
+    .results{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <p class="eyebrow">Level 1 - Task 3 - Web Development &amp; Designing</p>
+    <h1>Degree - a <em>temperature</em> converter</h1>
+
+    <div class="card">
+      <div class="thermo-wrap">
+        <div class="thermo">
+          <div class="thermo-fill" id="thermoFill"></div>
+        </div>
+        <div class="thermo-bulb" id="thermoBulb"></div>
+        <div class="thermo-label">reads<br>live</div>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <div class="field">
+            <label for="tempValue">Value</label>
+            <input type="text" id="tempValue" placeholder="e.g. 37" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="unitSelect">From unit</label>
+            <select id="unitSelect">
+              <option value="C">Celsius (deg C)</option>
+              <option value="F">Fahrenheit (deg F)</option>
+              <option value="K">Kelvin (K)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="convertBtn">Convert</button>
+        <p class="error" id="errorMsg" role="alert"></p>
+
+        <div class="results">
+          <div class="result" id="resC">
+            <div class="unit">Celsius</div>
+            <div class="value" id="valC">-</div>
+          </div>
+          <div class="result" id="resF">
+            <div class="unit">Fahrenheit</div>
+            <div class="value" id="valF">-</div>
+          </div>
+          <div class="result" id="resK">
+            <div class="unit">Kelvin</div>
+            <div class="value" id="valK">-</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  var input = document.getElementById('tempValue');
+  var unitSelect = document.getElementById('unitSelect');
+  var errorMsg = document.getElementById('errorMsg');
+  var convertBtn = document.getElementById('convertBtn');
+
+  var valC = document.getElementById('valC');
+  var valF = document.getElementById('valF');
+  var valK = document.getElementById('valK');
+  var resC = document.getElementById('resC');
+  var resF = document.getElementById('resF');
+  var resK = document.getElementById('resK');
+
+  var thermoFill = document.getElementById('thermoFill');
+  var thermoBulb = document.getElementById('thermoBulb');
+
+  var ABSOLUTE_ZERO_C = -273.15;
+  var lastCelsius = 20;
+
+  function toCelsius(value, unit){
+    if(unit === 'C') return value;
+    if(unit === 'F') return (value - 32) * 5 / 9;
+    if(unit === 'K') return value - 273.15;
+    return value;
+  }
+
+  function round2(n){
+    return Math.round(n * 100) / 100;
+  }
+
+  function isVertical(){
+    return window.innerWidth > 520;
+  }
+
+  function updateThermo(celsius){
+    var min = -30, max = 60;
+    var clamped = Math.max(min, Math.min(max, celsius));
+    var pct = ((clamped - min) / (max - min)) * 100;
+    if(isVertical()){
+      thermoFill.style.height = pct + '%';
+      thermoFill.style.width = '';
+    } else {
+      thermoFill.style.width = pct + '%';
+      thermoFill.style.height = '';
+    }
+    var color = celsius <= 0 ? '#7FB8D4' : (celsius >= 38 ? '#C0392B' : '#E8873A');
+    thermoBulb.style.background = color;
+    lastCelsius = celsius;
+  }
+
+  function resetActive(){
+    resC.classList.remove('active');
+    resF.classList.remove('active');
+    resK.classList.remove('active');
+  }
+
+  function clearResults(){
+    valC.textContent = '-';
+    valF.textContent = '-';
+    valK.textContent = '-';
+    resetActive();
+  }
+
+  function runConvert(){
+    errorMsg.textContent = '';
+
+    var raw = input.value.trim();
+    var value = parseFloat(raw);
+
+    if(raw === '' || isNaN(value)){
+      errorMsg.textContent = 'Enter a numeric temperature value.';
+      clearResults();
+      return;
+    }
+
+    var unit = unitSelect.value;
+    var celsius = toCelsius(value, unit);
+
+    if(celsius < ABSOLUTE_ZERO_C - 0.0001){
+      errorMsg.textContent = 'That is below absolute zero (-273.15 C) - not a physically possible temperature.';
+      clearResults();
+      return;
+    }
+
+    var fahrenheit = celsius * 9 / 5 + 32;
+    var kelvin = celsius + 273.15;
+
+    valC.textContent = round2(celsius) + ' deg C';
+    valF.textContent = round2(fahrenheit) + ' deg F';
+    valK.textContent = round2(kelvin) + ' K';
+
+    resetActive();
+    if(unit === 'C') resC.classList.add('active');
+    if(unit === 'F') resF.classList.add('active');
+    if(unit === 'K') resK.classList.add('active');
+
+    updateThermo(celsius);
+  }
+
+  convertBtn.addEventListener('click', runConvert);
+  input.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ runConvert(); }
+  });
+
+  window.addEventListener('resize', function(){
+    updateThermo(lastCelsius);
+  });
+
+  updateThermo(20);
+})();
+</script>
+</body>
+</html>
